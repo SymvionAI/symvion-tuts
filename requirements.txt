@@ -1,0 +1,2 @@
+symvion==0.4.12
+python-dotenv

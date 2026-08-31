@@ -1,0 +1,17 @@
+# Symvion Enterprise Policies
+tenants:
+  acme-corp:
+    governance:
+      pii_redaction: true
+      fraud_scoring: true
+    guardrails:
+      max_tokens_per_turn: 4000
+      recursion_limit: 20
+      enable_thought_auditing: true
+    agents:
+      researcher:
+        model: "gpt-4"
+        temperature: 0.2
+      reviewer:
+        model: "o1-preview"
+        max_completion_tokens: 2000

@@ -1,0 +1,3 @@
+# Acme Enterprise Knowledge Base
+This is a sample data file. In a real project, you might place PDFs, 
+manuals, or raw text files here for your Retrieval Agents to index.
