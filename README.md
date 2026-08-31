@@ -1,10 +1,8 @@
 # my-ai-proj
 
-A small demo of the [Symvion](https://pypi.org/project/symvion/) AI runtime: tenant-scoped agents, IAM-gated tools, and an LLM router (OpenAI GPT-4).
+Episode 02 of the [Symvion](https://pypi.org/project/symvion/) series: two tenants, two agents, two sessions — in one `main.py`.
 
 ## Setup
-
-1. Create a virtual environment and install dependencies:
 
 ```bash
 python -m venv .venv
@@ -12,7 +10,7 @@ python -m venv .venv
 pip install -r requirements.txt
 ```
 
-2. Copy `.env` (or create one) and set your OpenAI key:
+Set your OpenAI key in `.env`:
 
 ```
 OPENAI_API_KEY=your-key-here
@@ -20,18 +18,31 @@ OPENAI_API_KEY=your-key-here
 
 ## Run
 
+All three proofs, with separators in the terminal:
+
 ```bash
 python main.py
 ```
 
-This boots the runtime for tenant `acme-corp`, registers two agents, and sends a sample chat that should invoke the `multiply_and_add` tool.
+Or one file at a time (each is a full copy of that slice of `main.py`):
 
-## Layout
+```bash
+python main_common.py
+python main_tenant_wall.py
+python main_routing.py
+python main_memory.py
+```
 
-| Path | Role |
-|------|------|
-| `main.py` | Tenant config, agent registration, sample chat |
-| `agents/custom_agent.py` | Custom `BaseAgent` with tool calls and HITL |
-| `tools/custom_tool.py` | `multiply_and_add` and `search_internal_docs` |
+You should see three proofs:
 
-The **math** agent is registered via `AgentRegistration` and is allowed to call `multiply_and_add`. The **custom** agent is a subclass of `BaseAgent` for more control over execution.
+1. **Tenant wall** — `runtime_a.chat(tenant="globex_inc", ...)` raises `Tenant mismatch. Expected acme_corp, got globex_inc`
+2. **Routing** — `"I want a refund"` prints `Miss agent: default`; `"refund_processor: I want a refund"` prints `Hit agent: refund_processor` (keyword routing matches the agent **name**)
+3. **Memory** — `chat_jane` remembers Jane; `chat_other` does not
+
+Same `session_id` on Acme and Globex is still two threads: `acme_corp:chat_jane` vs `globex_inc:chat_jane`.
+
+## What changed from episode 1
+
+Episode 1 was one tenant, one agent, one `chat()`. This file adds a second `Symvion` instance (`globex_inc`), a second Acme agent, and a second session. Router stays keyword (default). Tools and HITL are left for later episodes.
+
+Scaffold extras (`agents/`, `tools/`) are unused in this run.
