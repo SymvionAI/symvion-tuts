@@ -115,6 +115,24 @@ async def main():
         session_id="chat_other",
     )
     print("Other thread:", other["data"])
+
+    header("Streaming — same session")
+    async for event in runtime_a.chat_stream(
+        tenant="acme_corp",
+        message="What is my name?",
+        session_id="chat_jane",
+    ):
+        kind = event["type"]
+        if kind == "agent_start":
+            print(f"\n[Agent: {event['agent']}]")
+        elif kind == "token":
+            print(event["content"], end="", flush=True)
+        elif kind == "done":
+            print(f"\n--- {event['status']} ---")
+            if event["status"] == "interrupted":
+                break
+        elif kind == "error":
+            print(event["message"])
     print()
 
 
